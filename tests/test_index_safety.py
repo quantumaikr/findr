@@ -24,6 +24,21 @@ def names(db):
     return sorted(n for (n,) in sqlite3.connect(db).execute("SELECT name FROM files"))
 
 
+@pytest.mark.parametrize("folders", [[], ["."]])
+def test_relative_db_is_anchored_before_the_indexer_changes_directory(tmp_path, monkeypatch, folders):
+    from findr import cli
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli.paths, "setup_env", lambda: None)
+    monkeypatch.setattr(cli, "_encoder_apart", lambda: "none")
+    calls = []
+    monkeypatch.setattr(cli.subprocess, "call", lambda cmd, **kw: calls.append(cmd) or 0)
+
+    assert cli.main(["--db", "data/index.db", "index", *folders]) == 0
+    cmd, = calls
+    assert Path(cmd[cmd.index("--db") + 1]) == tmp_path / "data" / "index.db"
+
+
 def test_unplugged_root_keeps_its_files(tmp_path):
     a = tmp_path / "usb"; a.mkdir(); (a / "보고서.txt").write_text("분기 보고", encoding="utf-8")
     db = tmp_path / "i.db"
