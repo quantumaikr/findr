@@ -800,7 +800,7 @@ def main(argv=None):
     s.add_argument("--minutes", type=float, default=50, help=L("이번에 쓸 최대 시간 (다음 번에 이어서)", "most minutes to spend this time (the next run continues)")); s.set_defaults(fn=cmd_upgrade)
     s.add_argument("--first-only", action="store_true", help=L("파일마다 첫 부분만 큰 모델로 읽기 (전체 바꾸기가 너무 느린 PC에서도, 바꾸지는 않음)", "read only the first part of each file with the larger model (also on PCs too slow for the full move; nothing is switched)"))
     a = ap.parse_args(argv)
-    a.db = Path(a.db).expanduser()
+    a.db = Path(a.db).expanduser().absolute()   # the indexers run with core as their working directory
     return a.fn(a)
 
 
